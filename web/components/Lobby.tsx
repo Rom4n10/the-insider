@@ -7,6 +7,7 @@ import { ChainTable } from "@/lib/chain-table";
 import { client } from "@/lib/cluster";
 import { SEATS } from "@/lib/engine";
 import { TableState } from "@/lib/table";
+import { lastWalletKind, rememberWalletKind } from "@/lib/store";
 import { WalletKind, connect } from "@/lib/wallet";
 import { Mug } from "./Bits";
 import { Feed } from "./Feed";
@@ -27,14 +28,18 @@ export function Lobby({ state, controller }: { state: TableState; controller: Ch
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [link, setLink] = useState("");
-  useEffect(() => setLink(location.href), []);
+  useEffect(() => {
+    setLink(location.href);
+    setKind(lastWalletKind());
+  }, []);
 
   const full = table.seated === SEATS;
   const run = async (label: string, action: typeof controller.join) => {
     setError(null);
     setBusy(label);
     try {
-      await action.call(controller, await connect(kind, client()));
+      rememberWalletKind(kind);
+      await action.call(controller, await connect(kind, client(), table.stake + 5_000_000));
     } catch (cause) {
       setError((cause as Error).message);
     } finally {

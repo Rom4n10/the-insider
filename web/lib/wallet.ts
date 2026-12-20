@@ -25,7 +25,12 @@ function injected(): Injected | undefined {
 /** Enough for a table with bots, its accounts and the fees. */
 const GUEST_NEEDS = 70_000_000;
 
-export async function connect(kind: WalletKind, client: InsiderClient): Promise<Wallet> {
+/** Shown when a wallet has no devnet SOL: most likely it is still looking at mainnet. */
+export const DEVNET_HINT =
+  "In Phantom, turn on Settings → Developer Settings → Testnet Mode and choose Solana Devnet. Free test SOL: faucet.solana.com.";
+
+/** `needs`: the lamports this step will spend, so a wallet without devnet SOL is caught before signing. */
+export async function connect(kind: WalletKind, client: InsiderClient, needs = 0): Promise<Wallet> {
   if (kind === "extension") {
     const provider = injected();
     if (!provider) {
@@ -33,8 +38,16 @@ export async function connect(kind: WalletKind, client: InsiderClient): Promise<
     }
     await provider.connect();
     if (!provider.publicKey) throw new Error("The wallet did not share an address.");
+    const publicKey = new PublicKey(provider.publicKey.toString());
+    const balance = await client.base.getBalance(publicKey);
+    if (balance < needs) {
+      const have = balance / 1e9;
+      throw new Error(
+        `This wallet has ${have} SOL on devnet and needs about ${Math.ceil(needs / 1e6) / 1e3}. ${DEVNET_HINT}`,
+      );
+    }
     return {
-      publicKey: new PublicKey(provider.publicKey.toString()),
+      publicKey,
       signAll: (txs) => provider.signAllTransactions(txs),
     };
   }

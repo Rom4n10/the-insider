@@ -46,3 +46,9 @@ export function loadTable(address: string): SavedTable | null {
     bots: new Map(bots.map(([index, key]) => [index, unpack(key)])),
   };
 }
+
+const KIND = "insider:wallet";
+
+/** The wallet chosen last, so the lobby pays with the same one that opened the table. */
+export const lastWalletKind = () => (localStorage.getItem(KIND) === "extension" ? "extension" : "guest");
+export const rememberWalletKind = (kind: "guest" | "extension") => localStorage.setItem(KIND, kind);

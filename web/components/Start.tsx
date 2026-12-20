@@ -6,7 +6,9 @@ import { useState } from "react";
 import { sol } from "@/lib/cast";
 import { openTable } from "@/lib/chain-table";
 import { client } from "@/lib/cluster";
-import { WalletKind, connect } from "@/lib/wallet";
+import { HOST_SESSION_LAMPORTS } from "@/lib/chain";
+import { rememberWalletKind } from "@/lib/store";
+import { DEVNET_HINT, WalletKind, connect } from "@/lib/wallet";
 
 const STAKES = [2_000_000, 10_000_000, 50_000_000];
 
@@ -21,7 +23,9 @@ export function Start() {
     setError(null);
     try {
       setBusy(kind === "guest" ? "Getting you some test SOL" : "Waiting for your wallet");
-      const wallet = await connect(kind, client());
+      // The host pays the stakes of the bots, its session key and the table's accounts.
+      rememberWalletKind(kind);
+      const wallet = await connect(kind, client(), HOST_SESSION_LAMPORTS + 4 * stake + 30_000_000);
       setBusy("Opening the table on Solana");
       // Guests play the smallest stake: the faucet only covers that.
       const address = await openTable(client(), wallet, kind === "guest" ? STAKES[0] : stake, withBots);
@@ -55,6 +59,7 @@ export function Start() {
           </label>
         )}
       </div>
+      {kind === "extension" && <p className="mute">{DEVNET_HINT}</p>}
       <div className="start">
         <button className="btn main" disabled={!!busy} onClick={() => open(true)}>
           Play against bots
