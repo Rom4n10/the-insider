@@ -5,7 +5,7 @@ import { client } from "@/lib/cluster";
 
 const TOP_UP = 90_000_000;
 const HOUR = 3_600_000;
-const PER_HOUR = 6;
+const PER_HOUR = 20;
 /** Per server instance. Enough to slow down abuse of worthless devnet SOL. */
 const recent = new Map<string, number[]>();
 
