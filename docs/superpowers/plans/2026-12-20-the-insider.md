@@ -13,9 +13,9 @@
 5. Page reload mid-game: the seat is recovered from stored session keys.
 
 ## Tasks
-- [ ] 1. `rules.rs`: pure rules (`derive_deal`, `noise`, `clear_round`, `finalize`, `payouts`) with unit tests.
-- [ ] 2. `state.rs`, `lib.rs`: accounts and instructions; build SBPF v3 and IDL.
-- [ ] 3. `scripts/smoke.mjs`: full four-seat game on devnet, including privacy denial checks (review focus 3).
-- [ ] 4. `web/`: engine mirror, bots, balance simulation, screens, guest wallet, chain client.
-- [ ] 5. Multiplayer by table link; reload recovery (review focus 5).
+- [x] 1. `rules.rs`: pure rules (`derive_deal`, `noise`, `clear_round`, `finalize`, `payouts`) with unit tests.
+- [x] 2. `state.rs`, `lib.rs`: accounts and instructions; build SBPF v3 and IDL.
+- [ ] 3. `web/scripts/smoke.ts`: full four-seat game, including privacy denial checks (review focus 3). Passes on the local stack; devnet pending funds.
+- [x] 4. `web/`: engine mirror, bots, balance simulation, screens, guest wallet, chain client.
+- [x] 5. Multiplayer by table link; reload recovery (review focus 5).
 - [ ] 6. Full browser playthrough, README, pitch, video script.

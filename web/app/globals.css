@@ -181,6 +181,7 @@ img {
   font-size: 18px;
   color: var(--text);
   text-decoration: none;
+  white-space: nowrap;
 }
 .page {
   max-width: 1240px;
@@ -771,7 +772,7 @@ dialog::backdrop {
 }
 .verdict p {
   color: #c3d0e2;
-  max-width: 70ch;
+  max-width: 100ch;
 }
 .verdict .start {
   grid-row: span 2;
@@ -864,8 +865,18 @@ dialog::backdrop {
   .suspects {
     min-width: 680px;
   }
+  .views {
+    font-size: 13px;
+  }
+  .views th,
+  .views td {
+    padding: 9px 8px;
+  }
+  .views .redact {
+    min-width: 3em !important;
+  }
   .suspects .who {
-    width: 150px;
+    width: 172px;
   }
   .brief {
     grid-template-columns: 1fr;
