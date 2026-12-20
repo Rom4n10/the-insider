@@ -246,6 +246,22 @@ export class InsiderClient {
       shares: raw.shares,
       orders: raw.orders,
       intel: raw.intel,
+      claim: raw.claim,
+    };
+  }
+
+  /** The raw inputs of the deal, once the hands were published on Solana. */
+  async openedHands(room: PublicKey): Promise<{ vrf: number[]; entropy: number[][] } | null> {
+    const infos = await this.base.getMultipleAccountsInfo([
+      addresses.secret(room),
+      ...Array.from({ length: SEATS }, (_, i) => addresses.seat(room, i)),
+    ]);
+    if (!infos.every((info) => info?.owner.equals(PROGRAM_ID))) return null;
+    const [secret, ...seats] = infos.map((info) => info!.data);
+    const { accounts } = this.program.coder;
+    return {
+      vrf: accounts.decode("secret", secret).vrf,
+      entropy: seats.map((data) => accounts.decode("seat", data).entropy),
     };
   }
 
@@ -290,9 +306,17 @@ export class InsiderClient {
   }
 
   /** Opens a table and takes seat 0. Bots fill the next seats, staked and collected by the host. */
-  async createTable(wallet: Wallet, session: Keypair, stake: number, bots: Keypair[] = []) {
+  async createTable(
+    wallet: Wallet,
+    session: Keypair,
+    stake: number,
+    bots: Keypair[] = [],
+    /** Called before anything is sent, so the keys can be stored first. */
+    onAddress?: (room: PublicKey) => void,
+  ) {
     const id = new BN(nacl.randomBytes(8));
     const room = addresses.room(wallet.publicKey, id);
+    onAddress?.(room);
     const create = await this.program.methods
       .createRoom(id, new BN(stake))
       .accountsPartial({ host: wallet.publicKey, room })
@@ -325,8 +349,8 @@ export class InsiderClient {
       SESSION_LAMPORTS,
       false,
     );
-    await this.sendFromWallet(wallet, [{ ixs: [ix] }]);
-    return room.seated;
+    const [signature] = await this.sendFromWallet(wallet, [{ ixs: [ix] }]);
+    return signature;
   }
 
   /** Fills every empty seat with bots. Host only. */
@@ -343,7 +367,7 @@ export class InsiderClient {
         ),
       ),
     );
-    await this.sendFromWallet(wallet, [{ ixs }]);
+    return this.sendFromWallet(wallet, [{ ixs }]);
   }
 
   async cancelLobby(wallet: Wallet, room: Room) {

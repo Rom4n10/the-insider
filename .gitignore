@@ -12,3 +12,5 @@ keys/
 
 # Local-only build with the oracle mocked
 dist/the_insider.local.so
+next-env.d.ts
+*.tsbuildinfo

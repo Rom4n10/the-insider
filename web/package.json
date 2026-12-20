@@ -11,11 +11,11 @@
     "simulate": "tsx lib/simulate.ts"
   },
   "dependencies": {
+    "@noble/hashes": "^1.8.0",
     "@coral-xyz/anchor": "^0.32.1",
     "@magicblock-labs/ephemeral-rollups-sdk": "^0.18.2",
     "@solana/web3.js": "^1.99.0",
     "bs58": "^6.0.0",
-    "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -24,6 +24,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.2.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

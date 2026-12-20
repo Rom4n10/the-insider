@@ -34,6 +34,8 @@ export interface SeatView extends Book {
   tip: number;
   orders: Order[];
   intel: Order[];
+  /** The public claim attached to the order waiting in this round. */
+  claim?: number;
 }
 
 export interface PublicView {
