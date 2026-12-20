@@ -104,3 +104,7 @@ Guest play needs `SPONSOR_KEY` (a devnet keypair as a JSON array) in `web/.env.l
 - The host's browser runs the bots, so a host who opens the developer tools can read bot hands. Human hands stay private.
 - The local stack mocks one thing, the VRF answer. Never deploy the `mock-vrf` build.
 - Devnet and test SOL only. Not audited. Games for money are regulated in many places; this is a prototype.
+
+## Author
+
+Built by Román Molina. [LinkedIn](https://www.linkedin.com/in/romanmolina/)
