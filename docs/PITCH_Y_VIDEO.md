@@ -12,6 +12,10 @@ Los textos en inglés son para copiar tal cual. Las indicaciones están en espa�
 - Código: https://github.com/Rom4n10/the-insider
 - Programa: https://explorer.solana.com/address/GoreBXSJuncPDB27wweWTJUimTNBHnFEytnu383Rmcex?cluster=devnet
 
+## Tráiler ya armado
+
+Hay un tráiler de 2 minutos listo para subir, en la carpeta `video/` junto al repositorio (no está en git porque pesa). Usa partidas reales en devnet. La voz es sintética (en-US-ChristopherNeural), así que podés reemplazarla con la tuya usando la versión sin voz y el mismo guion. `video/GUIA.md` explica cada toma.
+
 ## Guion del video (80 segundos)
 
 Grabá en 1366×768 o 1920×1080, con el zoom del navegador en 100 %. La voz dura unos 75 segundos a ritmo tranquilo.
@@ -22,7 +26,7 @@ Grabá en 1366×768 o 1920×1080, con el zoom del navegador en 100 %. La voz dur
 | 8–16 | Clic en **Play against bots**. Se ve la lista de preparación | "This is The Insider: Among Us meets insider trading, on Solana. One click, no wallet. The table moves into a MagicBlock private rollup." |
 | 16–25 | Ficha de tu rol. Leela un segundo y entrá al mercado | "I get a private tip. Nobody else at the table knows what it says." |
 | 25–37 | **Clic en “Read their hand”** de un rival. Aparece “Rollup refused” | "Can I cheat? This really asks the rollup for another player's hand, with my key. Refused. Each hand has exactly one reader." |
-| 37–50 | Investigá a alguien, hacé una declaración pública, **Seal order**. Mostrá los milisegundos abajo | "Every round I trade in secret and talk in public. I can lie. All they see is the price move: under a second, no fees, no popups." |
+| 37–50 | Investigá a alguien, hacé una declaración pública, **Seal order**. Mostrá los milisegundos abajo | "Every round I trade in secret and talk in public. I can lie. All they see is the price move. Each move lands in about a second, with no fees and no popups." |
 | 50–57 | Corte a la ronda 3. Marcá “Net selling, … or more” | "The market is the evidence. Somebody is dumping Nexus. But who?" |
 | 57–68 | Votá. Veredicto: la empresa cae a 0 y se abren todas las barras negras | "We vote. The company dies, and every sealed order opens." |
 | 68–80 | Línea “Fair deal” y clic en **View on Explorer** del pago | "The program pays the pot on Solana, and my browser re-derives the deal to prove it was fair. The Insider. Trust no one." |
