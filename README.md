@@ -4,6 +4,8 @@
 
 Four traders, three companies, one collapse. One of you already knows which.
 
+**[Play it now](https://the-insider-orpin.vercel.app)**, no wallet needed. Live on Solana devnet, program [`GoreBXSJuncPDB27wweWTJUimTNBHnFEytnu383Rmcex`](https://explorer.solana.com/address/GoreBXSJuncPDB27wweWTJUimTNBHnFEytnu383Rmcex?cluster=devnet).
+
 Built for MagicBlock Solana Blitz V11, "Play the Market: Entertainment Finance".
 
 ![The verdict: every sealed order opens](docs/images/verdict.png)
@@ -65,7 +67,7 @@ sequenceDiagram
 
 All orders in a round fill together at one price: `old + 4 × net shares + noise(−8…8)`. Acting first or last gives no advantage, and nobody can be front-run.
 
-**No step depends on one person.** Deadlines resolve rounds without absent players, anyone seated can push the game on, stalled setups can be aborted, and anyone can settle. We tested closing the host's browser in round two: the other player finished the game and was paid.
+**No step depends on one person.** Deadlines resolve rounds without absent players, anyone seated can push the game on, stalled setups can be aborted, and anyone can settle. On devnet, we closed the host's browser in round two: the other player finished the game and was paid.
 
 ## Run it
 

@@ -6,6 +6,12 @@ Los textos en inglés son para copiar tal cual. Las indicaciones están en espa�
 
 > Among Us meets insider trading. Four traders, three companies, one collapse, and one of you already knows which.
 
+## Links
+
+- Juego: https://the-insider-orpin.vercel.app
+- Código: https://github.com/Rom4n10/the-insider
+- Programa: https://explorer.solana.com/address/GoreBXSJuncPDB27wweWTJUimTNBHnFEytnu383Rmcex?cluster=devnet
+
 ## Guion del video (80 segundos)
 
 Grabá en 1366×768 o 1920×1080, con el zoom del navegador en 100 %. La voz dura unos 75 segundos a ritmo tranquilo.
@@ -16,7 +22,7 @@ Grabá en 1366×768 o 1920×1080, con el zoom del navegador en 100 %. La voz dur
 | 8–16 | Clic en **Play against bots**. Se ve la lista de preparación | "This is The Insider: Among Us meets insider trading, on Solana. One click, no wallet. The table moves into a MagicBlock private rollup." |
 | 16–25 | Ficha de tu rol. Leela un segundo y entrá al mercado | "I get a private tip. Nobody else at the table knows what it says." |
 | 25–37 | **Clic en “Read their hand”** de un rival. Aparece “Rollup refused” | "Can I cheat? This really asks the rollup for another player's hand, with my key. Refused. Each hand has exactly one reader." |
-| 37–50 | Investigá a alguien, hacé una declaración pública, **Seal order**. Mostrá los milisegundos abajo | "Every round I trade in secret and talk in public. I can lie. All they see is the price move: two hundred milliseconds, no fees, no popups." |
+| 37–50 | Investigá a alguien, hacé una declaración pública, **Seal order**. Mostrá los milisegundos abajo | "Every round I trade in secret and talk in public. I can lie. All they see is the price move: under a second, no fees, no popups." |
 | 50–57 | Corte a la ronda 3. Marcá “Net selling, … or more” | "The market is the evidence. Somebody is dumping Nexus. But who?" |
 | 57–68 | Votá. Veredicto: la empresa cae a 0 y se abren todas las barras negras | "We vote. The company dies, and every sealed order opens." |
 | 68–80 | Línea “Fair deal” y clic en **View on Explorer** del pago | "The program pays the pot on Solana, and my browser re-derives the deal to prove it was fair. The Insider. Trust no one." |
@@ -57,8 +63,8 @@ Ranked tables, tournaments, and player-run markets with more companies. Es un pr
 
 ## Antes de enviar
 
-- [ ] Fondear la wallet de devnet y desplegar (`bash scripts/devnet.sh`)
+- [x] Programa desplegado en devnet y web publicada
+- [x] Repositorio público, sin la carpeta `keys/`
 - [ ] Jugar una partida completa en la URL pública, desde otra computadora
-- [ ] Repositorio público, sin la carpeta `keys/`
 - [ ] Video subido y visible sin iniciar sesión
 - [ ] Formulario enviado antes del **martes 22 de diciembre, 07:00 (Argentina)**

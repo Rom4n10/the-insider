@@ -1,13 +1,7 @@
 // Tops up guest wallets with a little devnet SOL, so anyone can play without a wallet.
-import {
-  Connection,
-  Keypair,
-  PublicKey,
-  SystemProgram,
-  Transaction,
-  sendAndConfirmTransaction,
-} from "@solana/web3.js";
-import { cluster } from "@/lib/cluster";
+import { Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
+import { keypairWallet } from "@/lib/chain";
+import { client } from "@/lib/cluster";
 
 const TOP_UP = 90_000_000;
 const HOUR = 3_600_000;
@@ -36,11 +30,11 @@ export async function POST(request: Request) {
   }
   recent.set(visitor, [...times, Date.now()]);
 
-  const connection = new Connection(cluster.base, "confirmed");
   const sponsor = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(secret)));
-  const missing = TOP_UP - (await connection.getBalance(to));
+  const { base } = client();
+  const missing = TOP_UP - (await base.getBalance(to));
   if (missing <= 0) return Response.json({ ok: true });
-  if ((await connection.getBalance(sponsor.publicKey)) < missing + 10_000) {
+  if ((await base.getBalance(sponsor.publicKey)) < missing + 10_000) {
     return fail("The guest fund is empty. Use a devnet wallet, or play the practice table.", 503);
   }
   const transfer = SystemProgram.transfer({
@@ -49,7 +43,7 @@ export async function POST(request: Request) {
     lamports: missing,
   });
   try {
-    await sendAndConfirmTransaction(connection, new Transaction().add(transfer), [sponsor]);
+    await client().sendFromWallet(keypairWallet(sponsor), [{ ixs: [transfer] }]);
   } catch {
     return fail("Devnet did not confirm the top-up. Try again.", 502);
   }

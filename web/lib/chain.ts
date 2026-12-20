@@ -29,7 +29,7 @@ export interface Cluster {
 }
 
 export const DEVNET: Cluster = {
-  base: process.env.NEXT_PUBLIC_SOLANA_RPC || "https://api.devnet.solana.com",
+  base: process.env.NEXT_PUBLIC_SOLANA_RPC || "https://rpc.magicblock.app/devnet",
   tee: "https://devnet-tee.magicblock.app",
   teeWs: "wss://devnet-tee.magicblock.app",
   validator: new PublicKey("MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"),
@@ -155,6 +155,8 @@ async function send(
 export class InsiderClient {
   readonly base: Connection;
   private readonly program: Program<TheInsider>;
+  private liveBlockhash?: { value: Promise<string>; until: number };
+  private nonce = 0;
   private readonly tees = new Map<string, Promise<{ connection: Connection; expiresAt: number }>>();
 
   constructor(readonly cluster: Cluster = DEVNET) {
@@ -418,12 +420,18 @@ export class InsiderClient {
   /** Sends a free transaction inside the private rollup, signed by a session key. */
   private async sendLive(signer: Keypair, ixs: TransactionInstruction[]): Promise<string> {
     const tee = await this.tee(signer);
-    const { blockhash, lastValidBlockHeight } = await tee.getLatestBlockhash("processed");
-    const tx = new Transaction({
-      feePayer: signer.publicKey,
-      blockhash,
-      lastValidBlockHeight,
-    }).add(...ixs);
+    // Reusing a recent blockhash saves a round trip on every move.
+    if (!this.liveBlockhash || this.liveBlockhash.until < Date.now()) {
+      const value = tee.getLatestBlockhash("processed").then((latest) => latest.blockhash);
+      value.catch(() => (this.liveBlockhash = undefined));
+      this.liveBlockhash = { value, until: Date.now() + 10_000 };
+    }
+    // Two calls like "clear the round" would otherwise be the same transaction, and be dropped.
+    const units = 800_000 + (this.nonce++ % 1000);
+    const tx = new Transaction();
+    tx.feePayer = signer.publicKey;
+    tx.recentBlockhash = await this.liveBlockhash.value;
+    tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units }), ...ixs);
     tx.sign(signer);
     return send(tee, tx, "processed");
   }
@@ -457,8 +465,7 @@ export class InsiderClient {
           .instruction(),
       );
     }
-    const budget = ComputeBudgetProgram.setComputeUnitLimit({ units: 800_000 });
-    return this.sendLive(signer, [budget, ...ixs]);
+    return this.sendLive(signer, ixs);
   }
 
   async lockEntropy(room: PublicKey, index: number, session: Keypair) {
