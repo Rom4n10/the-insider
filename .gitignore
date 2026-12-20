@@ -9,3 +9,6 @@ keys/
 .vercel/
 *.log
 *.tsbuildinfo
+
+# Local-only build with the oracle mocked
+dist/the_insider.local.so

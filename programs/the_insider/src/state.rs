@@ -1,4 +1,4 @@
-use crate::rules::{Book, CORPS, NONE, ROUNDS, SEATS};
+use crate::rules::{Book, CORPS, NONE, PRICE_POINTS, ROUNDS, SEATS};
 use anchor_lang::prelude::*;
 
 #[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Clone, Copy, PartialEq, Eq, Debug)]
@@ -42,7 +42,7 @@ pub struct Room {
     pub acted: u8,
     pub prices: [i32; CORPS],
     /// Opening prices, then the clearing price of each round.
-    pub history: [[i32; CORPS]; ROUNDS + 1],
+    pub history: [[i32; CORPS]; PRICE_POINTS],
     /// Public claims: 0 silent, 1-3 "corp n-1 is clean", 4-6 "corp n-4 is rotten".
     pub claims: [[u8; SEATS]; ROUNDS],
     // The dossier: all zero / NONE until the game is final.
@@ -104,5 +104,66 @@ impl Room {
 impl Seat {
     pub fn book(&self) -> Book {
         Book { credits: self.credits, shares: self.shares }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn size(value: &impl AnchorSerialize) -> usize {
+        let mut bytes = Vec::new();
+        value.serialize(&mut bytes).unwrap();
+        bytes.len()
+    }
+
+    #[test]
+    fn reserved_space_matches_the_serialized_size() {
+        let key = Pubkey::default();
+        let room = Room {
+            host: key,
+            id: 0,
+            stake: 0,
+            bump: 0,
+            phase: Phase::Lobby,
+            created_at: 0,
+            touched_at: 0,
+            deadline: 0,
+            seated: 0,
+            bots: 0,
+            wallets: [key; SEATS],
+            sessions: [key; SEATS],
+            sealed: 0,
+            locked: 0,
+            round: 0,
+            acted: 0,
+            prices: [0; CORPS],
+            history: [[0; CORPS]; PRICE_POINTS],
+            claims: [[0; SEATS]; ROUNDS],
+            insider: 0,
+            doomed: 0,
+            caught: false,
+            worth: [0; SEATS],
+            votes: [0; SEATS],
+            orders: [[[0; 3]; SEATS]; ROUNDS],
+            seed: [0; 32],
+        };
+        assert_eq!(size(&room), Room::INIT_SPACE);
+        let seat = Seat {
+            room: key,
+            session: key,
+            index: 0,
+            bump: 0,
+            entropy: [0; 32],
+            is_insider: false,
+            tip: 0,
+            credits: 0,
+            shares: [0; CORPS],
+            orders: [[0; 3]; ROUNDS],
+            claim: 0,
+            intel: [[0; 3]; ROUNDS],
+            vote: 0,
+        };
+        assert_eq!(size(&seat), Seat::INIT_SPACE);
     }
 }

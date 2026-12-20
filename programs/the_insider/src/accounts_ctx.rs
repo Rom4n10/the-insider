@@ -217,7 +217,7 @@ pub struct RequestDeal<'info> {
     pub payer: Signer<'info>,
     #[account(mut)]
     pub room: Box<Account<'info, Room>>,
-    #[account(seeds = [SECRET_SEED, room.key().as_ref()], bump = secret.bump)]
+    #[account(mut, seeds = [SECRET_SEED, room.key().as_ref()], bump = secret.bump)]
     pub secret: Box<Account<'info, Secret>>,
     /// CHECK: fixed address.
     #[account(mut, address = DEFAULT_EPHEMERAL_QUEUE)]
@@ -296,14 +296,13 @@ pub struct CloseTable<'info> {
     pub payer: Signer<'info>,
     #[account(mut)]
     pub room: Box<Account<'info, Room>>,
-    #[account(mut, has_one = room)]
-    pub secret: Box<Account<'info, Secret>>,
-    #[account(mut, has_one = room, constraint = seat0.index == 0)]
-    pub seat0: Box<Account<'info, Seat>>,
-    #[account(mut, has_one = room, constraint = seat1.index == 1)]
-    pub seat1: Box<Account<'info, Seat>>,
-    #[account(mut, has_one = room, constraint = seat2.index == 2)]
-    pub seat2: Box<Account<'info, Seat>>,
-    #[account(mut, has_one = room, constraint = seat3.index == 3)]
-    pub seat3: Box<Account<'info, Seat>>,
+}
+
+/// The hands to open are passed as remaining accounts.
+#[commit]
+#[derive(Accounts)]
+pub struct OpenHands<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    pub room: Box<Account<'info, Room>>,
 }

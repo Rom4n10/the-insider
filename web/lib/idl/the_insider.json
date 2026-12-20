@@ -106,7 +106,7 @@
     {
       "name": "close_table",
       "docs": [
-        "Commits the final state to Solana and hands every account back to this program."
+        "Commits the result to Solana and hands the room back to this program, ready to settle."
       ],
       "discriminator": [
         149,
@@ -126,33 +126,6 @@
         },
         {
           "name": "room",
-          "writable": true,
-          "relations": [
-            "secret",
-            "seat0",
-            "seat1",
-            "seat2",
-            "seat3"
-          ]
-        },
-        {
-          "name": "secret",
-          "writable": true
-        },
-        {
-          "name": "seat0",
-          "writable": true
-        },
-        {
-          "name": "seat1",
-          "writable": true
-        },
-        {
-          "name": "seat2",
-          "writable": true
-        },
-        {
-          "name": "seat3",
           "writable": true
         },
         {
@@ -995,6 +968,44 @@
       ]
     },
     {
+      "name": "open_hands",
+      "docs": [
+        "Publishes finished hands (seats and the secret) on Solana, so anyone can audit the deal.",
+        "Separate from `close_table`, and at most three at a time, because a commit has to fit in",
+        "one Solana transaction and must never hold up the payout."
+      ],
+      "discriminator": [
+        194,
+        235,
+        119,
+        55,
+        240,
+        97,
+        148,
+        180
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "room"
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magic_context",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "process_undelegation",
       "discriminator": [
         196,
@@ -1165,6 +1176,7 @@
         },
         {
           "name": "secret",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1696,6 +1708,11 @@
     },
     {
       "code": 6013,
+      "name": "WrongTable",
+      "msg": "That account belongs to another table"
+    },
+    {
+      "code": 6014,
       "name": "WrongWallet",
       "msg": "Payout wallets do not match the table"
     }

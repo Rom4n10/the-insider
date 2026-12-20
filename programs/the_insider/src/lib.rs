@@ -6,7 +6,8 @@
 //!
 //!   Solana:  create_room, join_room x4, delegate_seat x4, delegate_table
 //!   Rollup:  seal_secret, seal_seat x4, lock_entropy x4, request_deal, (VRF) receive_randomness,
-//!            deal, [submit_order x4, resolve_round] x3, submit_vote x4, finalize, close_table
+//!            deal, [submit_order x4, resolve_round] x3, submit_vote x4, finalize,
+//!            open_hands, close_table
 //!   Solana:  settle
 
 pub mod accounts_ctx;
@@ -252,6 +253,10 @@ pub mod the_insider {
         );
         room.phase = Phase::Dealing;
         room.touched_at = now()?;
+        if cfg!(feature = "mock-vrf") {
+            ctx.accounts.secret.ready = true;
+            return Ok(());
+        }
         ctx.accounts.request_randomness(
             instruction::ReceiveRandomness::DISCRIMINATOR,
             ctx.accounts.room.key().to_bytes(),
@@ -408,26 +413,46 @@ pub mod the_insider {
         Ok(())
     }
 
-    /// Commits the final state to Solana and hands every account back to this program.
-    pub fn close_table(ctx: Context<CloseTable>) -> Result<()> {
-        let t = &ctx.accounts;
-        require!(
-            matches!(t.room.phase, Phase::Finished | Phase::Cancelled),
-            GameError::WrongPhase
-        );
+    /// Publishes finished hands (seats and the secret) on Solana, so anyone can audit the deal.
+    /// Separate from `close_table`, and at most three at a time, because a commit has to fit in
+    /// one Solana transaction and must never hold up the payout.
+    pub fn open_hands<'info>(ctx: Context<'info, OpenHands<'info>>) -> Result<()> {
+        let room = &ctx.accounts.room;
+        require!(is_over(room), GameError::WrongPhase);
+        let hands = ctx.remaining_accounts;
+        require!((1..=3).contains(&hands.len()), GameError::BadOrder);
+        for hand in hands {
+            require_keys_eq!(*hand.owner, ID, GameError::WrongTable);
+            let data = hand.try_borrow_data()?;
+            let private = data.starts_with(Seat::DISCRIMINATOR)
+                || data.starts_with(Secret::DISCRIMINATOR);
+            // Both account types store their room right after the discriminator.
+            require!(
+                private && data[8..40] == room.key().to_bytes(),
+                GameError::WrongTable
+            );
+        }
+        let accounts = &ctx.accounts;
         MagicIntentBundleBuilder::new(
-            t.payer.to_account_info(),
-            t.magic_context.to_account_info(),
-            t.magic_program.to_account_info(),
+            accounts.payer.to_account_info(),
+            accounts.magic_context.to_account_info(),
+            accounts.magic_program.to_account_info(),
         )
-        .commit_and_undelegate(&[
-            t.room.to_account_info(),
-            t.secret.to_account_info(),
-            t.seat0.to_account_info(),
-            t.seat1.to_account_info(),
-            t.seat2.to_account_info(),
-            t.seat3.to_account_info(),
-        ])
+        .commit_and_undelegate(hands)
+        .build_and_invoke()?;
+        Ok(())
+    }
+
+    /// Commits the result to Solana and hands the room back to this program, ready to settle.
+    pub fn close_table(ctx: Context<CloseTable>) -> Result<()> {
+        let accounts = &ctx.accounts;
+        require!(is_over(&accounts.room), GameError::WrongPhase);
+        MagicIntentBundleBuilder::new(
+            accounts.payer.to_account_info(),
+            accounts.magic_context.to_account_info(),
+            accounts.magic_program.to_account_info(),
+        )
+        .commit_and_undelegate(&[accounts.room.to_account_info()])
         .build_and_invoke()?;
         Ok(())
     }
@@ -463,6 +488,10 @@ fn permission_rent() -> u64 {
 
 fn now() -> Result<i64> {
     Ok(Clock::get()?.unix_timestamp)
+}
+
+fn is_over(room: &Room) -> bool {
+    matches!(room.phase, Phase::Finished | Phase::Cancelled)
 }
 
 fn is_host(room: &Room, key: &Pubkey) -> bool {
@@ -519,6 +548,8 @@ pub enum GameError {
     TooEarly,
     #[msg("Time is up")]
     TooLate,
+    #[msg("That account belongs to another table")]
+    WrongTable,
     #[msg("Payout wallets do not match the table")]
     WrongWallet,
 }

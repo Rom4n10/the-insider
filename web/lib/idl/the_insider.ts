@@ -112,7 +112,7 @@ export type TheInsider = {
     {
       "name": "closeTable",
       "docs": [
-        "Commits the final state to Solana and hands every account back to this program."
+        "Commits the result to Solana and hands the room back to this program, ready to settle."
       ],
       "discriminator": [
         149,
@@ -132,33 +132,6 @@ export type TheInsider = {
         },
         {
           "name": "room",
-          "writable": true,
-          "relations": [
-            "secret",
-            "seat0",
-            "seat1",
-            "seat2",
-            "seat3"
-          ]
-        },
-        {
-          "name": "secret",
-          "writable": true
-        },
-        {
-          "name": "seat0",
-          "writable": true
-        },
-        {
-          "name": "seat1",
-          "writable": true
-        },
-        {
-          "name": "seat2",
-          "writable": true
-        },
-        {
-          "name": "seat3",
           "writable": true
         },
         {
@@ -1001,6 +974,44 @@ export type TheInsider = {
       ]
     },
     {
+      "name": "openHands",
+      "docs": [
+        "Publishes finished hands (seats and the secret) on Solana, so anyone can audit the deal.",
+        "Separate from `close_table`, and at most three at a time, because a commit has to fit in",
+        "one Solana transaction and must never hold up the payout."
+      ],
+      "discriminator": [
+        194,
+        235,
+        119,
+        55,
+        240,
+        97,
+        148,
+        180
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "room"
+        },
+        {
+          "name": "magicProgram",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magicContext",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "processUndelegation",
       "discriminator": [
         196,
@@ -1171,6 +1182,7 @@ export type TheInsider = {
         },
         {
           "name": "secret",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1702,6 +1714,11 @@ export type TheInsider = {
     },
     {
       "code": 6013,
+      "name": "wrongTable",
+      "msg": "That account belongs to another table"
+    },
+    {
+      "code": 6014,
       "name": "wrongWallet",
       "msg": "Payout wallets do not match the table"
     }

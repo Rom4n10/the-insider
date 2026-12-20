@@ -5,6 +5,9 @@ use solana_sha256_hasher::hashv;
 pub const SEATS: usize = 4;
 pub const CORPS: usize = 3;
 pub const ROUNDS: usize = 3;
+/// Opening prices plus one clearing price per round. A named constant because `InitSpace`
+/// miscounts arrays whose length is an expression.
+pub const PRICE_POINTS: usize = ROUNDS + 1;
 pub const START_CREDITS: i32 = 1000;
 pub const START_PRICE: i32 = 100;
 pub const IMPACT: i32 = 4;
